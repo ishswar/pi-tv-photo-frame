@@ -1,0 +1,8 @@
+[
+ {"src":"sample/photos/01.jpg","name":"Grand Canyon at sunrise","fact":"Morning light picks out the layered rock of the canyon walls.","place":"Grand Canyon National Park","date":"February 2013"},
+ {"src":"sample/photos/02.jpg","name":"Mountain goats","fact":"A mountain goat and a young kid rest on a ledge.","place":"Glacier National Park","date":""},
+ {"src":"sample/photos/03.jpg","name":"Maple Glade","fact":"Moss hangs from bigleaf maples beside a quiet forest trail.","place":"Olympic National Park","date":"2011"},
+ {"src":"sample/photos/04.jpg","name":"Rainforest","fact":"Ferns cover the forest floor in this temperate rainforest.","place":"Olympic National Park","date":"2011"},
+ {"src":"sample/photos/05.jpg","name":"Mountains over the lake","fact":"Layers of mountains fade into the haze above still water.","place":"Olympic National Park","date":""},
+ {"src":"sample/photos/07.jpg","name":"Clearing the road","fact":"Crews dig out deep spring snow so the mountain road can reopen.","place":"Glacier National Park","date":"April"}
+]

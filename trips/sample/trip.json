@@ -1,0 +1,11 @@
+{
+ "name": "Sample: National Parks",
+ "subtitle": "Demo album",
+ "cover": "01",
+ "group_label": "By place",
+ "group_all": "All places",
+ "group_hint": "One place at a time.",
+ "clips_dir": "clips",
+ "display": "1280x720@60",
+ "region": ""
+}

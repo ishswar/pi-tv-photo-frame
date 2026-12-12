@@ -1,0 +1,16 @@
+# secrets and per-install config
+remote.conf
+telegram.conf
+schedule.json
+*.pem
+.env
+.cf-token
+# build leftovers
+.venv/
+__pycache__/
+work/
+trips/*/src/
+trips/*/stills/
+trips/*/clips1080/
+*.pyc
+.DS_Store
