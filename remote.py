@@ -316,6 +316,20 @@ def status():
     }
 
 
+MUSIC_STATE = os.path.join(HOME, "music-state.json")   # {"mute": bool, "volume": int}; read by pi/music-player.sh at start
+
+
+def save_music():
+    """Remember mute and volume so a restart comes back the way it was left."""
+    vol = mpv("/tmp/music.sock", "get_property", "volume")
+    mute = mpv("/tmp/music.sock", "get_property", "mute")
+    if vol is None or mute is None:
+        return
+    tmp = MUSIC_STATE + ".tmp"
+    json.dump({"mute": bool(mute), "volume": int(vol)}, open(tmp, "w"))
+    os.replace(tmp, MUSIC_STATE)
+
+
 def act(name):
     M, F = "/tmp/music.sock", "/tmp/frame.sock"
     if name == "mute": mpv(M, "set_property", "mute", True)
@@ -329,7 +343,13 @@ def act(name):
     elif name == "photo_toggle": mpv(F, "cycle", "pause")
     elif name == "tv_off": tv_power("off")
     elif name == "tv_on": tv_power("on")
+    elif name == "clear_popups":
+        # a stuck Wi-Fi / low-voltage pop-up belongs to the desktop panel; lwrespawn starts it again at once
+        subprocess.Popen(["pkill", "-x", "wf-panel-pi"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif name == "pi_restart":
+        subprocess.Popen(["sh", "-c", "sleep 2; sudo -n systemctl reboot"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     else: return False
+    if name in ("mute", "unmute", "vol_up", "vol_down"): save_music()
     return True
 
 
@@ -498,6 +518,11 @@ button:active{background:#4a3822;transform:scale(.97)}button.on{background:#6b4f
 <div class=tm><label>Sleep at<input type=time id=toff></label><label>Wake at<input type=time id=ton></label></div>
 <div class=row><button onclick="schedSave(true)"><span>Save times</span></button></div>
 <div class=hint id=sh2></div></div>
+<div class=card><div class=lab><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><circle cx=12 cy=12 r=3 /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Advanced</div>
+<div class=row>
+<button onclick="go('clear_popups');$('ah').textContent='Pop-ups cleared. If one is still on the TV, try Restart Pi.'"><span>Clear TV pop-ups</span></button>
+<button onclick="restartPi()"><span>Restart Pi</span></button></div>
+<div class=hint id=ah>Restart takes about a minute; photos and music come back by themselves.</div></div>
 <div class=foot id=ft>Home Wi-Fi only</div>
 <script>
 const PLAY='<polygon points="6 3 20 12 6 21 6 3"/>',PAUSE='<rect x=6 y=4 width=4 height=16 /><rect x=14 y=4 width=4 height=16 />',
@@ -507,6 +532,7 @@ let muted=false,last='';
 async function go(a){if(navigator.vibrate)navigator.vibrate(12);const n=a==='mute'&&muted?'unmute':a;
 try{const r=await fetch('/api/'+n,{method:'POST',headers:{'X-Frame-Remote':'1'}});paint(await r.json())}catch(e){}}
 function $(i){return document.getElementById(i)}
+function restartPi(){if(!confirm('Restart the Pi? The TV goes blank for about a minute.'))return;go('pi_restart');$('ah').textContent='Restarting… this page reconnects in about a minute.'}
 let mtimer=0,mlast='';
 function menu(open,id){const b=open?JSON.stringify({open:true,id:id||cur}):'{"open":false}';if(open&&b===mlast&&id!==undefined)return;mlast=open?b:'';
 try{fetch('/api/menu',{method:'POST',headers:{'X-Frame-Remote':'1','Content-Type':'application/json'},body:b})}catch(e){}}

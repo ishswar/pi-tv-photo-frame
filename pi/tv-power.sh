@@ -10,6 +10,8 @@ except Exception:
 P
 }
 C="cec-ctl -d /dev/cec0 --playback"
+# the CEC adapter has no address after a boot until it is set up as a playback device; without this the standby is never delivered
+cec-ctl -d /dev/cec0 --playback >/dev/null 2>&1
 case "$1" in
   off) ipc /tmp/frame.sock 1; ipc /tmp/music.sock 1; cec-ctl -d /dev/cec0 --to 0 --standby ;;
   on)  cec-ctl -d /dev/cec0 --to 0 --image-view-on; sleep 2; cec-ctl -d /dev/cec0 --to 0 --active-source phys-addr=2.0.0.0

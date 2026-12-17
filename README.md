@@ -9,6 +9,8 @@ An old TV and a Raspberry Pi 3 that were headed for donation or the trash now pl
 ## What you get
 - **Every photo fills the whole screen** (cropped around faces, never letterboxed), with a slow zoom and a caption bottom-left (title, one-line fact, place, date).
 - **Phone remote** (a small web page served by the Pi, PIN protected, home Wi-Fi only): pick an album, play in shuffle / timeline / by place, next/previous photo, pause, music volume, turn the TV on and off, nightly TV sleep schedule.
+- **Advanced card in the remote**: "Clear TV pop-ups" (restarts the desktop panel) and "Restart Pi" (asks first), so you do not need a keyboard or a trip to the Pi.
+- **Remembers mute and volume**: the remote saves them to a small file and the music script reads it at start, so a restart comes back the way you left it.
 - **Album gallery on the TV**: when you open the album list on your phone, the TV shows a grid of covers that scrolls with your phone. Picking an album shows a title card, then the photos.
 - **Clock** top-right that turns dark or light to stay readable on each photo.
 - **TV power over HDMI-CEC**: the Pi can switch the TV off and on, by hand from the phone or on a schedule you set (I have not yet confirmed a full unattended night).

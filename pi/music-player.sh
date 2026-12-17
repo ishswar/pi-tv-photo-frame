@@ -6,4 +6,10 @@ export XDG_RUNTIME_DIR=/run/user/1000
 sleep 8
 wpctl set-default "$HDMI_SINK" 2>/dev/null
 wpctl set-volume "$HDMI_SINK" 0.3 2>/dev/null
-exec mpv --no-video --shuffle --loop-playlist=inf --volume=50 --really-quiet --input-ipc-server=/tmp/music.sock ~/music/*.mp3
+# restore mute and volume as last set from the phone remote (music-state.json)
+VOL=50; MUTE=no
+if [ -f ~/music-state.json ]; then
+  VOL=$(python3 -c "import json,os;print(int(json.load(open(os.path.expanduser('~/music-state.json'))).get('volume',50)))" 2>/dev/null || echo 50)
+  MUTE=$(python3 -c "import json,os;print('yes' if json.load(open(os.path.expanduser('~/music-state.json'))).get('mute') else 'no')" 2>/dev/null || echo no)
+fi
+exec mpv --no-video --shuffle --loop-playlist=inf --volume=$VOL --mute=$MUTE --really-quiet --input-ipc-server=/tmp/music.sock ~/music/*.mp3
